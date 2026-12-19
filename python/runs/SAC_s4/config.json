@@ -1,0 +1,18 @@
+{
+ "algo": "SAC",
+ "seed": 4,
+ "episodes": 100000,
+ "max_steps": 200000,
+ "eval_every": 100,
+ "eval_every_steps": 10000,
+ "prefill": 5000,
+ "batch": 256,
+ "update_every": 2,
+ "sigma0": 0.2,
+ "gamma": 0.99,
+ "action_repeat": 5,
+ "threads": 1,
+ "control": "attitude",
+ "device": "cpu",
+ "out": "runs"
+}
