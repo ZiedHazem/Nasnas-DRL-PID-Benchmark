@@ -60,8 +60,8 @@ GUST_DUR = (0.5, 2.0)                         # s
 GUST_RATE = 1.0 / 15.0                        # mean number of gust pulses per second (assumption, report it)
 GUST_VERTICAL_FRACTION = 0.2                  # vertical share of a gust direction (assumption, report it)
 
-# --- flight envelope / termination (Section 4.4.3) and safety thresholds (Table 8) ---
-ALT_MIN, ALT_MAX = 50.0, 200.0                # m (Section 4.4.3)
+# --- flight envelope / termination (Section 4.4) and safety thresholds (Table 8) ---
+ALT_MIN, ALT_MAX = 50.0, 200.0                # m (Section 4.4)
 V_MIN, V_MAX = 15.0, 60.0
 PHI_TERM, THETA_TERM = np.deg2rad(90.0), np.deg2rad(60.0)
 ALPHA_STALL, BETA_MAX = np.deg2rad(15.0), np.deg2rad(20.0)

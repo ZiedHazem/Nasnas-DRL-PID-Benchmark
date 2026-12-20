@@ -23,11 +23,22 @@ python3 evaluate.py --runs runs --seeds 0 1 2 3 4 --n-stochastic 10 --out result
 python3 analysis.py --results results --runs runs
 python3 calc_numbers.py
 
-# 4) Data for the MATLAB figures (Figures 2-10)
+# 4) Additional experiments: TD3 (1M steps), PPO (2M steps) and the TD3-M ablation, with their statistics
+#    (results_extra/numbers_extra.json); about 15 h more on a 2-core CPU
+if [ -z "$SKIP_TRAINING" ]; then
+  ./run_extra.sh
+else
+  python3 evaluate.py --runs runs_long --algos TD3 PPO --out results_long
+  python3 evaluate.py --runs runs_abl --algos TD3M --out results_abl
+  python3 calc_extra.py
+  python3 export_extra_data.py --out ../matlab/data
+fi
+
+# 5) Data for the MATLAB figures (Figures 2-10)
 python3 export_matlab_data.py --out ../matlab/data
 python3 openloop_doublet.py  --out ../matlab/data/openloop.mat
 
-# 5) Figures: run make_all_figures.m in MATLAB from ../matlab (or GNU Octave, if installed)
+# 6) Figures: run make_all_figures.m in MATLAB from ../matlab (or GNU Octave, if installed)
 if command -v octave >/dev/null 2>&1; then
   (cd ../matlab && octave --no-gui -q --eval "make_all_figures")
 else

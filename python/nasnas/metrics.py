@@ -8,7 +8,7 @@
 * Settling time: after every curvature change of the reference (turn entry or exit), the time until the
   ground-track (course) error stays within 2 deg, searched until the next change or 15 s; averaged over
   changes. (A '5 % of final value' criterion is not defined for time-varying references.)
-* Coupling rejection (Eq. 74): over turning segments, e_total = [e_lon, e_lat] and e_cross = e_lon,
+* Coupling rejection (Eq. 36): over turning segments, e_total = [e_lon, e_lat] and e_cross = e_lon,
   with e_lon = [altitude error / 5 m, airspeed error / 2 m/s] and e_lat = [cross-track / 5 m,
   heading error / 5 deg]. eta_c = (1 - ||e_cross|| / ||e_total||) * 100 %.
 * Control effort: total variation of the normalised commands (surfaces / 0.7 rad, throttle / 1)."""

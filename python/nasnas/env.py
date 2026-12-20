@@ -2,8 +2,8 @@
 
 Single-agent observation (24-D, Section 4.3): 12 aircraft states, 6 reference signals
 [xr, yr, zr, psi_r, V_r, gamma_r] and 6 tracking errors [along, cross, vertical, phi_e, theta_e, psi_e].
-MATD3 local observations (Eqs. 58-59): o_L (8-D) and o_D (10-D), see `local_obs`.
-Reward: Eqs. (66)-(72) with Table 8 weights; MATD3 agent rewards Eq. (65)."""
+MATD3 local observations (Eqs. 20-21): o_L (8-D) and o_D (10-D), see `local_obs`.
+Reward: Eqs. (28)-(34) with Table 8 weights; MATD3 agent rewards Eq. (27)."""
 import numpy as np
 from . import params as prm
 from . import dynamics as dy
@@ -12,7 +12,7 @@ from .wind import Wind
 
 W = dict(X=1.0, Y=1.0, Z=1.5, phi=0.5, theta=0.5, psi=0.5, u=0.1, v=0.1, w=0.1,
          de=0.01, da=0.01, dr=0.01, dT=0.01)
-SIGMA_R = 10.0          # narrow scale (manuscript Eq. 72): precision near the reference
+SIGMA_R = 10.0          # narrow scale (manuscript Eq. 34): precision near the reference
 SIGMA_R2 = 1000.0       # wide scale: keeps a learning signal up to ~50 m tracking error
 
 
@@ -97,9 +97,9 @@ class NasnasEnv:
         return np.concatenate([s, rf, er]).astype(np.float32)
 
     def local_obs(self):
-        """MATD3 local observations. o_L follows Eq. (58). In o_D (Eq. 59) the raw heading psi and
+        """MATD3 local observations. o_L follows Eq. (20). In o_D (Eq. 21) the raw heading psi and
         psi_ref are replaced by the wrapped heading error and the reference turn rate, to avoid the
-        +-180 deg discontinuity of raw heading (report this change)."""
+        +-180 deg discontinuity of raw heading."""
         x, r, k, e = self.x, self.ref, self.k, self._e
         oL = np.array([e['vert'] / 10.0, e['Verr'] / 10.0, x[7], x[10], r.theta[k], r.V[k] / prm.V_CRUISE - 1.0,
                        self.act[0] / prm.DEFL_MAX, 2 * self.dT - 1.0], dtype=np.float32)
@@ -153,8 +153,8 @@ class NasnasEnv:
             r_safe = -100.0
         elif abs(x[6]) > prm.PHI_MAX or abs(x[7]) > prm.THETA_MAX:
             r_safe = -50.0
-        total = r_pos + r_att + r_vel + r_ctl_L + r_ctl_D + r_safe          # Eq. (66)
-        rG = norm_reward(total)                                              # Eq. (72), two-scale
+        total = r_pos + r_att + r_vel + r_ctl_L + r_ctl_D + r_safe          # Eq. (28)
+        rG = norm_reward(total)                                              # Eq. (34), two-scale
         # agent-specific terms (Section 4.2): L = altitude, airspeed, pitch; D = lateral, roll, heading, sideslip
         rIL = norm_reward(-(W['Z'] * e['vert'] ** 2 + W['theta'] * e['theta'] ** 2 + W['u'] * (x[3] - u_ref) ** 2
                             + W['w'] * x[5] ** 2) + r_ctl_L + r_safe)

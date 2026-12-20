@@ -1,4 +1,4 @@
-"""Nonlinear 6-DOF equations of motion, manuscript Eqs. (1)-(32).
+"""Nonlinear 6-DOF equations of motion, manuscript Section 2 (full equations in the author's previous work [54]).
 
 State x = [xE, yE, zE, u, v, w, phi, theta, psi, p, q, r] (NED, zE positive down).
 Control (after actuators) d = [de, da, dr, dT]."""
@@ -72,7 +72,7 @@ def deriv(x, d, wind_ned, P):
     xd[6] = p + np.sin(phi) * tth * q + np.cos(phi) * tth * r
     xd[7] = np.cos(phi) * q - np.sin(phi) * r
     xd[8] = (np.sin(phi) * q + np.cos(phi) * r) / cth
-    # Eq. (19): I w_dot = M - w x (I w)
+    # Euler's rigid-body equation: I w_dot = M - w x (I w)
     l1 = L + (Iy - Iz) * q * r + Ixz * p * q
     m1 = M + (Iz - Ix) * p * r + Ixz * (r * r - p * p)
     n1 = N + (Ix - Iy) * p * q - Ixz * q * r

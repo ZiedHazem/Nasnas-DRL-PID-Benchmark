@@ -44,7 +44,7 @@ def controller_for(algo, agent, env):
         pid = CascadedPID(env)
         f = lambda o: pid.act(); f.reset = pid.reset
         return f
-    if algo == 'MATD3':
+    if algo in ('MATD3', 'TD3M'):
         return lambda o: agent.policy(*env.local_obs())
     return lambda o: agent.policy(o)
 
@@ -53,7 +53,7 @@ def latency(algo, agent, n=10000, warm=1000):
     torch.set_num_threads(1)
     from nasnas.env import OBS_DIM, OBS_L, OBS_D
     o = np.zeros(OBS_DIM, np.float32); oL = np.zeros(OBS_L, np.float32); oD = np.zeros(OBS_D, np.float32)
-    call = (lambda: agent.policy(oL, oD)) if algo == 'MATD3' else (lambda: agent.policy(o))
+    call = (lambda: agent.policy(oL, oD)) if algo in ('MATD3', 'TD3M') else (lambda: agent.policy(o))
     for _ in range(warm): call()
     t = time.perf_counter()
     for _ in range(n): call()

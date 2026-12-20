@@ -19,7 +19,7 @@ def evaluate_policy(agent, algo, seed=12345, repeat=1, control='attitude'):
         o = env.reset(f(), 'nominal'); ret_n = ret_raw = 0.0; e2 = []; done = False
         while not done:
             if env.k % repeat == 0:
-                a = agent.policy(*env.local_obs()) if algo == 'MATD3' else agent.policy(o)
+                a = agent.policy(*env.local_obs()) if algo in ('MATD3', 'TD3M') else agent.policy(o)
             o, r, te, tr, info = env.step(a)
             ret_n += r; ret_raw += info['r_raw']; e2.append(env._e['pos3d'] ** 2); done = te or tr
         # a terminated (crashed / lost-track) flight is charged the termination threshold for the
@@ -32,7 +32,7 @@ def evaluate_policy(agent, algo, seed=12345, repeat=1, control='attitude'):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--algo', required=True, choices=['DDPG', 'TD3', 'SAC', 'PPO', 'MATD3'])
+    ap.add_argument('--algo', required=True, choices=['DDPG', 'TD3', 'SAC', 'PPO', 'MATD3', 'TD3M'])
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--episodes', type=int, default=5000, help='episode budget (upper bound when --max-steps is set)')
     ap.add_argument('--max-steps', type=int, default=0, help='optional cap on environment steps (0 = none)')
@@ -63,10 +63,10 @@ def main():
     offpolicy = args.algo != 'PPO'
     if offpolicy:
         dims = dict(o=OBS_DIM, a=ACT_DIM, r=1, o2=OBS_DIM, d=1)
-        if args.algo == 'MATD3':
+        if args.algo in ('MATD3', 'TD3M'):
             dims.update(oL=OBS_L, oD=OBS_D, oL2=OBS_L, oD2=OBS_D, rL=1, rD=1)
         buf = A.Replay(dims)
-    e_decay = 0.2 * args.episodes                      # = 1000 episodes for the 5000-episode budget (Eq. 73)
+    e_decay = 0.2 * args.episodes                      # episode-based decay, used only without a step budget (Eq. 35)
     tlog = csv.writer(open(os.path.join(run, 'train_log.csv'), 'w', newline=''))
     tlog.writerow(['episode', 'stage', 'trajectory', 'condition', 'steps', 'env_steps', 'wall_s',
                    'ret_norm', 'ret_raw', 'terminated', 'reason', 'sigma'])
@@ -86,7 +86,7 @@ def main():
         R = Rr = 0.0; n = 0; done = False
         pf_sigma = np.random.uniform(0.05, 1.0)        # pre-fill: action magnitude varies per episode
         while not done:
-            if args.algo == 'MATD3':
+            if args.algo in ('MATD3', 'TD3M'):
                 a = agent.act(oL, oD, sigma)
             elif args.algo == 'SAC':
                 a = agent.act(o)
@@ -105,7 +105,7 @@ def main():
             oL2, oD2 = env.local_obs()
             if offpolicy:
                 kw = dict(o=o, a=a, r=[r], o2=o2, d=[float(te)])
-                if args.algo == 'MATD3':
+                if args.algo in ('MATD3', 'TD3M'):
                     kw.update(oL=oL, oD=oD, oL2=oL2, oD2=oD2, rL=[info['rL']], rD=[info['rD']])
                 buf.add(**kw)
                 if buf.n >= max(args.prefill, args.batch) and total % args.update_every == 0:
