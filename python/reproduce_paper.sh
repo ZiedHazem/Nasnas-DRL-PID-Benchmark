@@ -33,6 +33,7 @@ else
   python3 calc_extra.py
   python3 export_extra_data.py --out ../matlab/data
 fi
+python3 calc_profile.py --mat ../matlab/data   # multi-criteria profile (Figure 12)
 
 # 5) Data for the MATLAB figures (Figures 2-10)
 python3 export_matlab_data.py --out ../matlab/data

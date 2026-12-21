@@ -13,3 +13,4 @@ python3 evaluate.py --runs runs_long --algos TD3 PPO --out results_long
 python3 evaluate.py --runs runs_abl --algos TD3M --out results_abl
 python3 calc_extra.py
 python3 export_extra_data.py --out ../matlab/data
+python3 calc_profile.py --mat ../matlab/data
